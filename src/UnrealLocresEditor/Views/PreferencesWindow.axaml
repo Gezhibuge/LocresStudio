@@ -1,9 +1,10 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:utils="clr-namespace:UnrealLocresEditor.Utils"
         xmlns:vm="using:UnrealLocresEditor.ViewModels"
         x:Class="UnrealLocresEditor.Views.PreferencesWindow"
         x:DataType="vm:PreferencesWindowViewModel"
-        Title="Preferences"
+        Title="{x:Static utils:Strings.DialogPreferences}"
         Width="600"
         Height="500"
         WindowStartupLocation="CenterOwner"
@@ -45,12 +46,24 @@
 	<Grid RowDefinitions="Auto,*,Auto" Margin="16">
 		<TabControl Grid.Row="1">
 			<!-- Appearance Settings -->
-			<TabItem Header="Appearance">
+			<TabItem Header="{x:Static utils:Strings.PrefsAppearance}">
 				<StackPanel Spacing="16" Margin="16" Classes="settingsSection">
+
+					<!-- LANGUAGE SECTION -->
+					<StackPanel>
+						<TextBlock Text="{x:Static utils:Strings.PrefsLanguage}" Margin="0,0,0,8" FontSize="18"/>
+						<ComboBox x:Name="uiLanguageCombo"
+											ItemsSource="{Binding AvailableLanguages}"
+											SelectedItem="{Binding SelectedLanguage}"
+											Width="200" HorizontalAlignment="Left"
+											FontSize="16"/>
+						<TextBlock Text="{x:Static utils:Strings.PrefsLanguageTip}"
+											Margin="0,6,0,0" FontSize="12" Opacity="0.75"/>
+					</StackPanel>
 
 					<!-- THEME SECTION -->
 					<StackPanel>
-						<TextBlock Text="Theme" Margin="0,0,0,8" FontSize="18"/>
+						<TextBlock Text="{x:Static utils:Strings.PrefsTheme}" Margin="0,0,0,8" FontSize="18"/>
 
 						<!-- NEW: Bind to AvailableThemes -->
 						<ComboBox ItemsSource="{Binding AvailableThemes}"
@@ -62,13 +75,13 @@
 					</StackPanel>
 
 					<StackPanel>
-						<TextBlock Text="Accent Color (requires restart)" Margin="0,0,0,8" FontSize="18"/>
+						<TextBlock Text="{x:Static utils:Strings.PrefsAccentColor}" Margin="0,0,0,8" FontSize="18"/>
 						<ColorPicker Color="{Binding AccentColor}"
                                      HorizontalAlignment="Left"
                                      VerticalAlignment="Center"/>
 					</StackPanel>
 					<StackPanel>
-						<TextBlock Text="Default column width" Margin="0,0,0,8" FontSize="18"/>
+						<TextBlock Text="{x:Static utils:Strings.PrefsDefaultColumnWidth}" Margin="0,0,0,8" FontSize="18"/>
 						<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
 							<Slider Minimum="10"
 									Maximum="2500"
@@ -84,7 +97,7 @@
 									 Width="60"
 									 HorizontalContentAlignment="Center"
 									 VerticalAlignment="Center"/>
-							<TextBlock Text="px"
+							<TextBlock Text="{x:Static utils:Strings.PrefsPx}"
 									   VerticalAlignment="Center"/>
 						</StackPanel>
 					</StackPanel>
@@ -92,18 +105,18 @@
 			</TabItem>
 
 			<!-- Discord Settings -->
-			<TabItem Header="Discord">
+			<TabItem Header="{x:Static utils:Strings.PrefsDiscord}">
 				<StackPanel Spacing="16" Margin="16" Classes="settingsSection">
-					<ToggleSwitch Content="Discord Rich Presence"
+					<ToggleSwitch Content="{x:Static utils:Strings.PrefsDiscordRpc}"
                                 IsChecked="{Binding DiscordRPCEnabled}"
                                 FontSize="18"/>
 
 					<StackPanel IsEnabled="{Binding DiscordRPCEnabled}">
-						<ToggleSwitch Content="Privacy Mode"
+						<ToggleSwitch Content="{x:Static utils:Strings.PrefsPrivacyMode}"
                                     IsChecked="{Binding DiscordRPCPrivacy}"
                                     FontSize="18"/>
 
-						<TextBlock Text="Privacy Message"
+						<TextBlock Text="{x:Static utils:Strings.PrefsPrivacyMessage}"
                                   Margin="0,8,0,4"/>
 						<TextBox Text="{Binding DiscordRPCPrivacyString}"
                                 IsEnabled="{Binding DiscordRPCPrivacy}"/>
@@ -112,13 +125,13 @@
 			</TabItem>
 
 			<!-- Editor Settings -->
-			<TabItem Header="Editor">
+			<TabItem Header="{x:Static utils:Strings.PrefsEditor}">
 				<StackPanel Spacing="16" Margin="16" Classes="settingsSection">
-					<ToggleSwitch Content="Auto-Save"
+					<ToggleSwitch Content="{x:Static utils:Strings.PrefsAutoSave}"
                                   IsChecked="{Binding AutoSaveEnabled}"
                                   FontSize="18"/>
 					<StackPanel IsEnabled="{Binding AutoSaveEnabled}">
-						<TextBlock Text="Auto-Save Interval"
+						<TextBlock Text="{x:Static utils:Strings.PrefsAutoSaveInterval}"
                                   Margin="0,0,0,8"
                                   FontSize="18"/>
 						<ComboBox ItemsSource="{Binding AutoSaveIntervals}"
@@ -130,21 +143,21 @@
 							</ComboBox.ItemTemplate>
 						</ComboBox>
 					</StackPanel>
-					<ToggleSwitch Content="Auto-Update"
+					<ToggleSwitch Content="{x:Static utils:Strings.PrefsAutoUpdate}"
                       IsChecked="{Binding AutoUpdateEnabled}"
                       FontSize="18"/>
-					<ToggleSwitch Content="Open save folder after saving"
+					<ToggleSwitch Content="{x:Static utils:Strings.PrefsOpenSaveFolder}"
                                   IsChecked="{Binding OpenSaveFolderAfterSaving}"
                                   FontSize="18"/>
-					<ToggleSwitch Content="Use Wine Compatibility (Linux)"
+					<ToggleSwitch Content="{x:Static utils:Strings.PrefsUseWine}"
 												IsChecked="{Binding UseWine}"
 												FontSize="18"
 												IsVisible="{Binding IsLinux}"/>
 
-					<TextBlock Text="Editor Fonts and Layout" FontWeight="Bold" Margin="0,16,0,8" FontSize="18"/>
+					<TextBlock Text="{x:Static utils:Strings.PrefsEditorFonts}" FontWeight="Bold" Margin="0,16,0,8" FontSize="18"/>
 
 					<Grid ColumnDefinitions="Auto, *" Margin="0,5">
-						<TextBlock Grid.Column="0" Text="Font Family:" VerticalAlignment="Center" Width="120" FontSize="18"/>
+						<TextBlock Grid.Column="0" Text="{x:Static utils:Strings.PrefsFontFamily}" VerticalAlignment="Center" Width="120" FontSize="18"/>
 						<ComboBox Grid.Column="1"
                       ItemsSource="{Binding AvailableFonts}"
                       SelectedItem="{Binding SelectedFont}"
@@ -153,11 +166,11 @@
 					</Grid>
 
 					<Grid ColumnDefinitions="Auto, *" Margin="0,5">
-						<TextBlock Grid.Column="0" Text="Font Size:" VerticalAlignment="Center" Width="120" FontSize="18"/>
+						<TextBlock Grid.Column="0" Text="{x:Static utils:Strings.PrefsFontSize}" VerticalAlignment="Center" Width="120" FontSize="18"/>
 						<NumericUpDown Grid.Column="1" Value="{Binding EditorFontSize}" Minimum="8" Maximum="72" Increment="1" Width="100" HorizontalAlignment="Left" />
 					</Grid>
 
-					<ToggleSwitch Content="Enable Right-to-Left (RTL) Text"
+					<ToggleSwitch Content="{x:Static utils:Strings.PrefsRtl}"
 												IsChecked="{Binding EnableRTL}"
 												Margin="0,5"
 												FontSize="18"/>
@@ -172,10 +185,11 @@
                 HorizontalAlignment="Right"
                 Spacing="8"
                 Margin="0,16,0,0">
-			<Button Content="Save"
+			<Button Content="{x:Static utils:Strings.ButtonSave}"
                     Command="{Binding SaveCommand}"/>
-			<Button Content="Cancel"
+			<Button Content="{x:Static utils:Strings.ButtonCancel}"
                     Command="{Binding CancelCommand}"/>
 		</StackPanel>
 	</Grid>
 </Window>
+

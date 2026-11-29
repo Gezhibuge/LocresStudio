@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using UnrealLocresEditor.Utils;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -88,7 +89,7 @@ namespace UnrealLocresEditor.Views
             // Allow empty search term when searching new keys only
             if (string.IsNullOrWhiteSpace(searchTerm) && !searchNewKeysOnly)
             {
-                uiMatchCountTextBlock.Text = "Please enter a search term.";
+                uiMatchCountTextBlock.Text = Strings.Get("FindEnterTerm");
                 return;
             }
 
@@ -104,8 +105,8 @@ namespace UnrealLocresEditor.Views
                 _currentMatchIndex = -1;
                 _currentRowIndex = -1;
                 uiMatchCountTextBlock.Text = string.IsNullOrWhiteSpace(searchTerm)
-                    ? "No new keys found."
-                    : "No matches found.";
+                    ? Strings.Get("FindNoNewKeys")
+                    : Strings.Get("FindNoMatches");
                 return;
             }
 
@@ -219,12 +220,12 @@ namespace UnrealLocresEditor.Views
                 _currentRowIndex = -1;
                 uiMatchCountTextBlock.Text =
                     searchNewKeysOnly && string.IsNullOrWhiteSpace(searchTerm)
-                        ? "No new keys found."
-                        : "No matches found.";
+                        ? Strings.Get("FindNoNewKeys")
+                        : Strings.Get("FindNoMatches");
             }
             else
             {
-                uiMatchCountTextBlock.Text = $"Matches found: {_totalMatches}";
+                uiMatchCountTextBlock.Text = Strings.Format("FindMatchesFound", _totalMatches);
             }
         }
 
@@ -373,7 +374,8 @@ namespace UnrealLocresEditor.Views
 
         private void UpdateMatchCount()
         {
-            uiMatchCountTextBlock.Text = $"Matches found: {_totalMatches}";
+            uiMatchCountTextBlock.Text = Strings.Format("FindMatchesFound", _totalMatches);
         }
     }
 }
+

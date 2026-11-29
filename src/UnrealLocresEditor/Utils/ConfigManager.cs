@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -27,6 +27,10 @@ namespace UnrealLocresEditor.Utils
         public static readonly string EditorFontFamily = "Segoe UI"; // Default font
         public static readonly double EditorFontSize = 14.0;         // Default size
         public static readonly bool EnableRTL = false;               // Default Left-to-Right
+
+        // 界面语言：默认跟随系统区域（中文系统自动用中文界面，其它系统保持原版英文）
+        public static readonly string Language =
+            System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("zh") ? "zh" : "en";
     }
 
     public class AppConfig
@@ -54,6 +58,9 @@ namespace UnrealLocresEditor.Utils
         public string EditorFontFamily { get; set; } = DefaultConfig.EditorFontFamily;
         public double EditorFontSize { get; set; } = DefaultConfig.EditorFontSize;
         public bool EnableRTL { get; set; } = DefaultConfig.EnableRTL;
+
+        /// <summary>界面语言："zh" 或 "en"。</summary>
+        public string Language { get; set; } = DefaultConfig.Language;
 
         public static AppConfig Instance
         {
@@ -308,3 +315,4 @@ namespace UnrealLocresEditor.Utils
         }
     }
 }
+

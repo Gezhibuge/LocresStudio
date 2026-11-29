@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive;
@@ -26,6 +26,17 @@ namespace UnrealLocresEditor.ViewModels
         {
             get => _selectedTheme;
             set => this.RaiseAndSetIfChanged(ref _selectedTheme, value);
+        }
+
+        // --- LANGUAGE SETTINGS ---
+        /// <summary>可选界面语言（显示用名称 + 语言代码）。</summary>
+        public List<ThemeOption> AvailableLanguages { get; }
+
+        private ThemeOption _selectedLanguage;
+        public ThemeOption SelectedLanguage
+        {
+            get => _selectedLanguage;
+            set => this.RaiseAndSetIfChanged(ref _selectedLanguage, value);
         }
 
         private Color _accentColor;
@@ -166,13 +177,22 @@ namespace UnrealLocresEditor.ViewModels
             _mainWindow = mainWindow;
             var config = AppConfig.Instance;
 
+            // 0. LANGUAGE OPTIONS（中文版新增：界面语言切换）
+            AvailableLanguages = new List<ThemeOption>
+            {
+                new ThemeOption(Strings.Get("LanguageZh"), "zh"),
+                new ThemeOption(Strings.Get("LanguageEn"), "en"),
+            };
+            SelectedLanguage = AvailableLanguages.FirstOrDefault(x => x.Key == Strings.NormalizeLanguage(config.Language))
+                               ?? AvailableLanguages[0];
+
             // 1. SETUP THEMES LIST
             AvailableThemes = new List<ThemeOption>
             {
-                new ThemeOption("Cool Gray", "CoolGray"),
-                new ThemeOption("Purple Dark (Default)", "Default"),
-                new ThemeOption("Classic Dark", "Dark"),
-                new ThemeOption("Soft Light", "Light")
+                CreateThemeOption("ThemeCoolGray", "CoolGray"),
+                CreateThemeOption("ThemePurpleDark", "Default"),
+                CreateThemeOption("ThemeClassicDark", "Dark"),
+                CreateThemeOption("ThemeSoftLight", "Light")
             };
 
             // Set Selected Theme based on Config
@@ -206,6 +226,9 @@ namespace UnrealLocresEditor.ViewModels
             CancelCommand = ReactiveCommand.Create(Cancel);
         }
 
+        /// <summary>按语言资源构造主题下拉项，保证界面上显示当前语言的主题名。</summary>
+        private static ThemeOption CreateThemeOption(string langKey, string themeKey)
+            => new ThemeOption(Strings.Get(langKey), themeKey);
         private void Save()
         {
             var config = AppConfig.Instance;
@@ -227,6 +250,9 @@ namespace UnrealLocresEditor.ViewModels
             config.DefaultColumnWidth = DefaultColumnWidth;
             config.EditorFontSize = EditorFontSize;
             config.EnableRTL = EnableRTL;
+
+            // 界面语言：当前会话立即切换新的文案源，重启后彻底生效
+            if (SelectedLanguage != null) config.Language = SelectedLanguage.Key;
 
             // 3. SAVE TO DISK
             config.Save();
@@ -257,3 +283,6 @@ namespace UnrealLocresEditor.ViewModels
         public override string ToString() => Name;
     }
 }
+
+
+

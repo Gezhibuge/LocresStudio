@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Localized UI: every user-facing string now goes through a `Strings` table, with English and Simplified Chinese tables.
+- `Language` setting (`"zh"` / `"en"`) in `config.json`, defaulting to the system UI culture.
+- Language selector in `Edit -> Preferences -> Appearance`.
+
+### Fixed
+
+- `OnWindowClosing` is an `async void` handler that awaited the unsaved-changes dialog; an exception during that await could terminate the process. The handler is now guarded and keeps the window open on failure instead of crashing.
+- Typo in the Find dialog result text (`No new keys foind.` / `No matches foind.` → `found`).
+
 ## 1.1.0 - 2026-06-24
 
 ### Added

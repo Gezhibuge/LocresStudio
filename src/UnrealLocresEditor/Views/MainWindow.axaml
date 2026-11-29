@@ -3,7 +3,8 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:models="clr-namespace:UnrealLocresEditor.Models"
-    Title="Unreal Locres Studio"
+    xmlns:utils="clr-namespace:UnrealLocresEditor.Utils"
+    Title="{x:Static utils:Strings.Title}"
     Width="800"
     Height="450"
     Background="{DynamicResource BackgroundColor}"
@@ -79,94 +80,94 @@
 
 		<Menu Grid.Row="0" Grid.ColumnSpan="2">
 
-			<MenuItem Name="uiFileMenuItem" Header="_File">
+			<MenuItem Name="uiFileMenuItem" Header="{x:Static utils:Strings.MenuFile}">
 				<MenuItem Name="uiOpenMenuItem"
 									Click="OpenMenuItem_Click"
-									Header="Open locres"
+									Header="{x:Static utils:Strings.MenuOpenLocres}"
 									InputGesture="Ctrl+O"/>
 
-				<MenuItem Name="uiRecentFilesMenuItem" Header="Recent Files"/>
+				<MenuItem Name="uiRecentFilesMenuItem" Header="{x:Static utils:Strings.MenuRecentFiles}"/>
 
 				<MenuItem Name="uiMergeMenuItem"
 									Click="MergeMenuItem_Click"
-									Header="Merge locres"/>
+									Header="{x:Static utils:Strings.MenuMergeLocres}"/>
 
 				<MenuItem Header="-"/>
 
 				<MenuItem Name="uiSaveMenuItem"
 									Click="SaveMenuItem_Click"
-									Header="Save / Export locres"
+									Header="{x:Static utils:Strings.MenuSaveExport}"
 									InputGesture="Ctrl+S"/>
 
 				<MenuItem Header="-"/>
 
-				<MenuItem Header="Import / Export Data">
+				<MenuItem Header="{x:Static utils:Strings.MenuImportExport}">
 					<MenuItem Name="uiOpenSpreadsheetMenuItem"
 										Click="OpenSpreadsheetMenuItem_Click"
-										Header="Import CSV (Spreadsheet)"/>
+										Header="{x:Static utils:Strings.MenuImportCsv}"/>
 					<MenuItem Name="uiImportTxtMenuItem"
 										Click="ImportTxtMenuItem_Click"
-										Header="Import TXT (TSV)"/>
+										Header="{x:Static utils:Strings.MenuImportTxt}"/>
 					<MenuItem Header="-"/>
 					<MenuItem Name="uiSaveAsMenuItem"
 										Click="SaveAsMenuItem_Click"
-										Header="Export to CSV"/>
+										Header="{x:Static utils:Strings.MenuExportCsv}"/>
 					<MenuItem Name="uiExportTxtMenuItem"
 										Click="ExportTxtMenuItem_Click"
-										Header="Export to TXT (TSV)"/>
+										Header="{x:Static utils:Strings.MenuExportTxt}"/>
 				</MenuItem>
 
 				<MenuItem Header="-"/>
 
 				<MenuItem Name="uiCloseMenuItem"
 									Click="CloseMenuItem_Click"
-									Header="Close Current Tab"
+									Header="{x:Static utils:Strings.MenuCloseTab}"
 									InputGesture="Ctrl+W"/>
 
 				<MenuItem Name="uiExitMenuItem"
 									Click="ExitMenuItem_Click"
-									Header="Exit"
+									Header="{x:Static utils:Strings.MenuExit}"
 									InputGesture="Alt+F4"/>
 			</MenuItem>
 
-			<MenuItem Header="_Edit">
+			<MenuItem Header="{x:Static utils:Strings.MenuEdit}">
 				<MenuItem Name="uiFindMenuItem"
 									Click="FindMenuItem_Click"
-									Header="Find"
+									Header="{x:Static utils:Strings.MenuFind}"
 									InputGesture="Ctrl+F"/>
 				<MenuItem Name="uiFindReplaceMenuItem"
 									Click="FindReplaceMenuItem_Click"
-									Header="Find and replace"
+									Header="{x:Static utils:Strings.MenuFindReplace}"
 									InputGesture="Ctrl+H"/>
 				<MenuItem Click="CopySourceToTarget"
-									Header="Copy _Source to Target"
+									Header="{x:Static utils:Strings.MenuCopySource}"
 									InputGesture="Ctrl+T"/>
 				<MenuItem Click="CopySourceToTargetMultiple"
-									Header="Copy Source to Target (_Multiple)"
+									Header="{x:Static utils:Strings.MenuCopyMultiple}"
 									InputGesture="Ctrl+Shift+T"/>
 				<MenuItem Header="-"/>
 				<MenuItem Name="uiDeleteSelectedRowsMenuItem"
 									Click="DeleteSelectedRowsMenuItem_Click"
-									Header="Remove Selected Row(s)"
+									Header="{x:Static utils:Strings.MenuDeleteSelected}"
 									InputGesture="Ctrl+Delete"/>
 				<MenuItem Header="-"/>
 				<MenuItem Name="uiPreferencesMenuItem"
-									Header="Preferences"/>
+									Header="{x:Static utils:Strings.MenuPreferences}"/>
 			</MenuItem>
 
-			<MenuItem Name="uiLinuxHeader" Header="_Linux">
+			<MenuItem Name="uiLinuxHeader" Header="{x:Static utils:Strings.MenuLinux}">
 				<MenuItem Name="uiWinePrefix"
 									Click="WinePrefix_Click"
-									Header="Attempt wine prefix"/>
+									Header="{x:Static utils:Strings.MenuWinePrefix}"/>
 			</MenuItem>
 
-			<MenuItem Header="_Help">
+			<MenuItem Header="{x:Static utils:Strings.MenuHelp}">
 				<MenuItem Name="reportIssueMenuItem"
 									Click="ReportIssueMenuItem_Click"
-									Header="Report issue"/>
+									Header="{x:Static utils:Strings.MenuReportIssue}"/>
 				<MenuItem Name="uiAboutMenuItem"
 									Click="AboutMenuItem_Click"
-									Header="About"/>
+									Header="{x:Static utils:Strings.MenuAbout}"/>
 			</MenuItem>
 
 		</Menu>
@@ -210,18 +211,18 @@
 			<DataGrid.ContextMenu>
 				<ContextMenu>
 					<!-- COPY ACTIONS -->
-					<MenuItem Header="Copy Source to Target"
+					<MenuItem Header="{x:Static utils:Strings.MenuCopySource}"
 										Click="CopySourceToTarget"
 										InputGesture="Ctrl+T"/>
 
-					<MenuItem Header="Copy Source to Target (Selected)"
+					<MenuItem Header="{x:Static utils:Strings.MenuCopySelected}"
 										Click="CopySourceToTargetMultiple"
 										InputGesture="Ctrl+Shift+T"/>
 
 					<Separator/>
 
 					<!-- TOOLS -->
-					<MenuItem Header="Open in Google Translate..."
+					<MenuItem Header="{x:Static utils:Strings.MenuGoogleTranslate}"
 										Click="GoogleTranslateMenuItem_Click">
 						<MenuItem.Icon>
 							<!-- Simple text icon, or you can use an Image -->
@@ -232,19 +233,19 @@
 					<Separator/>
 
 					<!-- FIND ACTIONS -->
-					<MenuItem Header="Find..."
+					<MenuItem Header="{x:Static utils:Strings.MenuFindDots}"
 										Click="FindMenuItem_Click"
 										InputGesture="Ctrl+F"/>
 
-					<MenuItem Header="Find and Replace..."
+					<MenuItem Header="{x:Static utils:Strings.MenuFindReplaceDots}"
 										Click="FindReplaceMenuItem_Click"
 										InputGesture="Ctrl+H"/>
 					<Separator/>
-					<MenuItem Header="Delete Selected Row(s)"
+					<MenuItem Header="{x:Static utils:Strings.MenuDeleteSelected}"
 										Click="DeleteSelectedRowsMenuItem_Click"
 										InputGesture="Ctrl+Delete"/>
 					<Separator/>
-					<MenuItem Header="Add New Entry..."
+					<MenuItem Header="{x:Static utils:Strings.MenuAddEntry}"
 										Click="AddEmptyRowMenuItem_Click"/>
 				</ContextMenu>
 			</DataGrid.ContextMenu>
@@ -261,14 +262,14 @@
 
 				<!-- Left Side: Status Message -->
 				<TextBlock Name="uiStatusText"
-									 Text="Ready"
+									 Text="{x:Static utils:Strings.StatusReady}"
 									 Foreground="{DynamicResource TextColor}"
 									 VerticalAlignment="Center"
 									 FontSize="12"/>
 
 				<!-- Right Side: Row Counter -->
 				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
-					<TextBlock Text="Row:"
+					<TextBlock Text="{x:Static utils:Strings.StatusRow}"
 										 Foreground="{DynamicResource SettingsTextColor}"
 										 VerticalAlignment="Center"
 										 FontSize="12"/>
@@ -284,3 +285,4 @@
 
 	</Grid>
 </Window>
+

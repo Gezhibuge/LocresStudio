@@ -1,17 +1,18 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using UnrealLocresEditor.Utils;
 
 namespace UnrealLocresEditor.Views
 {
     public partial class AboutWindow : Window
     {
-        public string AppName { get; } = "Unreal Locres Studio";
-        public string Version { get; private set; } = "Version: Unknown";
+        public string AppName { get; } = Strings.Get("AboutAppName");
+        public string Version { get; private set; } = Strings.Get("AboutVersionUnknown");
         private const string GitHubUrl = "https://github.com/AcTePuKc/LocresStudio";
         private WindowNotificationManager? _notificationManager;
         private MainWindow? _mainWindow;
@@ -45,12 +46,12 @@ namespace UnrealLocresEditor.Views
                 if (File.Exists(versionPath))
                 {
                     string version = File.ReadAllText(versionPath).Trim();
-                    Version = $"Version: {version}";
+                    Version = Strings.Format("AboutVersion", version);
                 }
             }
             catch (Exception)
             {
-                Version = "Version: Error loading version";
+                Version = Strings.Get("AboutVersionError");
             }
         }
 
@@ -87,8 +88,8 @@ namespace UnrealLocresEditor.Views
                 await updater.CheckForUpdates(true);
                 _notificationManager.Show(
                     new Notification(
-                        "Update Check",
-                        "Your application is up to date!",
+                        Strings.Get("AboutUpdateCheck"),
+                        Strings.Get("AboutUpToDate"),
                         NotificationType.Information
                     )
                 );
@@ -97,8 +98,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Update Check Failed",
-                        $"Could not check for updates: {ex.Message}",
+                        Strings.Get("NotifyUpdateCheckFailed"),
+                        Strings.Format("MsgUpdateCheckFailed", ex.Message),
                         NotificationType.Error
                     )
                 );
@@ -106,3 +107,6 @@ namespace UnrealLocresEditor.Views
         }
     }
 }
+
+
+

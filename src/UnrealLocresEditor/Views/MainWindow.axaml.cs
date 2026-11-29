@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Data;
@@ -481,8 +481,8 @@ namespace UnrealLocresEditor.Views
                         SaveDocument(document, openExplorer: false, isAutoSave: true);
                         _notificationManager.Show(
                             new Notification(
-                                "Auto-save",
-                                $"Automatically saved {document.DisplayName}.",
+                                Strings.Get("NotifyAutoSave"),
+                                Strings.Format("MsgAutoSaved", document.DisplayName),
                                 NotificationType.Information
                             )
                         );
@@ -491,8 +491,8 @@ namespace UnrealLocresEditor.Views
                     {
                         _notificationManager.Show(
                             new Notification(
-                                "Auto-save Error",
-                                $"Failed to auto-save {document.DisplayName}: {ex.Message}",
+                                Strings.Get("NotifyAutoSaveError"),
+                                Strings.Format("MsgAutoSaveFailed", document.DisplayName, ex.Message),
                                 NotificationType.Error
                             )
                         );
@@ -538,8 +538,8 @@ namespace UnrealLocresEditor.Views
                 {
                     _notificationManager.Show(
                         new Notification(
-                            "Update Check Failed",
-                            $"Could not check for updates: {ex.Message}",
+                            Strings.Get("NotifyUpdateCheckFailed"),
+                            Strings.Format("MsgUpdateCheckFailed", ex.Message),
                             NotificationType.Error
                         )
                     );
@@ -562,24 +562,28 @@ namespace UnrealLocresEditor.Views
 
         private async void OnWindowClosing(object sender, WindowClosingEventArgs e)
         {
-            if (_closingHandled)
-                return;
-
-            RefreshUnsavedChangesFlag();
-
-            if (_hasUnsavedChanges)
+            // async void 事件回调里抛异常会直接终止进程，这里整体兜住：
+            // 出问题时保持窗口打开，让用户还能手动保存，而不是静默崩掉。
+            try
             {
-                var unsavedCount = _documents.Count(d => d.HasUnsavedChanges);
+                if (_closingHandled)
+                    return;
 
-                // Cancel close event
-                e.Cancel = true;
+                RefreshUnsavedChangesFlag();
+
+                if (_hasUnsavedChanges)
+                {
+                    var unsavedCount = _documents.Count(d => d.HasUnsavedChanges);
+
+                    // Cancel close event
+                    e.Cancel = true;
 
                 // Display prompt to save changes
                 var dialog = new Window
                 {
                     Title = _isSystemShutdown
-                        ? "System Shutdown - Unsaved Changes"
-                        : "Unsaved Changes",
+                        ? Strings.Get("DialogShutdown")
+                        : Strings.Get("DialogUnsaved"),
                     Width = 300,
                     Height = 150,
                     WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -593,11 +597,11 @@ namespace UnrealLocresEditor.Views
                             {
                                 Text = _isSystemShutdown
                                     ? unsavedCount > 1
-                                        ? $"The system is shutting down. Do you want to save all {unsavedCount} unsaved files before exiting?"
-                                        : "The system is shutting down. Do you want to save changes before exiting?"
+                                        ? Strings.Format("PromptSaveAllBeforeExit", unsavedCount)
+                                        : Strings.Get("PromptSaveBeforeExit")
                                     : unsavedCount > 1
-                                        ? $"You have {unsavedCount} unsaved files. Do you want to save them before closing?"
-                                        : "You have unsaved changes. Do you want to save before closing?",
+                                        ? Strings.Format("PromptSaveAllBeforeClose", unsavedCount)
+                                        : Strings.Get("PromptSaveBeforeClose"),
                                 TextWrapping = TextWrapping.Wrap,
                             },
                             new StackPanel
@@ -607,9 +611,9 @@ namespace UnrealLocresEditor.Views
                                 HorizontalAlignment = HorizontalAlignment.Center,
                                 Children =
                                 {
-                                    new Avalonia.Controls.Button { Content = "Save" },
-                                    new Avalonia.Controls.Button { Content = "Don't Save" },
-                                    new Avalonia.Controls.Button { Content = "Cancel" },
+                                    new Avalonia.Controls.Button { Content = Strings.Get("ButtonSave") },
+                                    new Avalonia.Controls.Button { Content = Strings.Get("ButtonDontSave") },
+                                    new Avalonia.Controls.Button { Content = Strings.Get("ButtonCancel") },
                                 },
                             },
                         },
@@ -630,8 +634,8 @@ namespace UnrealLocresEditor.Views
                         {
                             _notificationManager.Show(
                                 new Notification(
-                                    "Save Error",
-                                    $"Failed to save changes: {ex.Message}",
+                                    Strings.Get("NotifySaveError"),
+                                    Strings.Format("MsgSaveChangesFailed", ex.Message),
                                     NotificationType.Error
                                 )
                             );
@@ -645,10 +649,16 @@ namespace UnrealLocresEditor.Views
                     case "Cancel":
                         break;
                 }
+                }
+                else
+                {
+                    CompleteClosing(e);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                CompleteClosing(e);
+                Logger.Log("关闭窗口时出错: " + ex);
+                e.Cancel = true;
             }
         }
 
@@ -736,7 +746,7 @@ namespace UnrealLocresEditor.Views
             if (_rows == null)
             {
                 uiRowCounter.Text = "0 / 0";
-                uiStatusText.Text = "Ready";
+                uiStatusText.Text = Strings.Get("StatusReady");
                 return;
             }
 
@@ -750,12 +760,12 @@ namespace UnrealLocresEditor.Views
             // Update Left text based on file
             if (SelectedDocument != null)
             {
-                string editedState = SelectedDocument.HasUnsavedChanges ? "[Unsaved]" : "";
-                uiStatusText.Text = $"Editing: {SelectedDocument.DisplayName} {editedState}";
+                string editedState = SelectedDocument.HasUnsavedChanges ? Strings.Get("StatusUnsaved") : "";
+                uiStatusText.Text = Strings.Format("StatusEditing", SelectedDocument.DisplayName, editedState);
             }
             else
             {
-                uiStatusText.Text = "Ready";
+                uiStatusText.Text = Strings.Get("StatusReady");
             }
         }
         // Keybinds
@@ -1002,8 +1012,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "No Selection",
-                        "Please select a row to copy from source to target.",
+                        Strings.Get("NotifyNoSelection"),
+                        Strings.Get("MsgSelectRowToCopy"),
                         NotificationType.Information
                     )
                 );
@@ -1031,8 +1041,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Column Not Found",
-                        "Source column not found.",
+                        Strings.Get("NotifyColumnNotFound"),
+                        Strings.Get("MsgSourceColumnNotFound"),
                         NotificationType.Warning
                     )
                 );
@@ -1043,8 +1053,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Column Not Found",
-                        "Target column not found.",
+                        Strings.Get("NotifyColumnNotFound"),
+                        Strings.Get("MsgTargetColumnNotFound"),
                         NotificationType.Warning
                     )
                 );
@@ -1062,8 +1072,8 @@ namespace UnrealLocresEditor.Views
 
             _notificationManager.Show(
                 new Notification(
-                    "Text Copied",
-                    "Source text copied to target column.",
+                    Strings.Get("NotifyTextCopied"),
+                    Strings.Get("MsgCopiedOne"),
                     NotificationType.Success
                 )
             );
@@ -1077,8 +1087,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "No Selection",
-                        "Please select one or more rows to copy from source to target.",
+                        Strings.Get("NotifyNoSelection"),
+                        Strings.Get("MsgSelectRowsToCopy"),
                         NotificationType.Information
                     )
                 );
@@ -1106,8 +1116,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Columns Not Found",
-                        "Source or target column not found.",
+                        Strings.Get("NotifyColumnsNotFound"),
+                        Strings.Get("MsgSourceOrTargetNotFound"),
                         NotificationType.Warning
                     )
                 );
@@ -1133,8 +1143,8 @@ namespace UnrealLocresEditor.Views
 
             _notificationManager.Show(
                 new Notification(
-                    "Text Copied",
-                    $"Source text copied to target column for {copiedCount} row(s).",
+                    Strings.Get("NotifyTextCopied"),
+                    Strings.Format("MsgCopiedMany", copiedCount),
                     NotificationType.Success
                 )
             );
@@ -1189,7 +1199,7 @@ namespace UnrealLocresEditor.Views
                 {
                     FileTypeFilter = new[]
                     {
-                new FilePickerFileType("Localization Files")
+                new FilePickerFileType(Strings.Get("FileFilterLocalization"))
                 {
                     Patterns = new[] { "*.locres" },
                 },
@@ -1260,8 +1270,8 @@ namespace UnrealLocresEditor.Views
                 RemoveRecentFile(originalFilePath);
                 _notificationManager?.Show(
                     new Notification(
-                        "Missing File",
-                        $"Could not find {Path.GetFileName(originalFilePath)}.",
+                        Strings.Get("NotifyMissingFile"),
+                        Strings.Format("MsgFileMissing", Path.GetFileName(originalFilePath)),
                         NotificationType.Warning
                     )
                 );
@@ -1282,7 +1292,7 @@ namespace UnrealLocresEditor.Views
             }
             catch (Exception ex)
             {
-                _notificationManager.Show(new Notification("Error Opening File", ex.Message, NotificationType.Error));
+                _notificationManager.Show(new Notification(Strings.Get("NotifyErrorOpenFile"), ex.Message, NotificationType.Error));
             }
         }
 
@@ -1357,7 +1367,7 @@ namespace UnrealLocresEditor.Views
             {
                 items.Add(new MenuItem
                 {
-                    Header = "(Empty)",
+                    Header = Strings.Get("MenuEmpty"),
                     IsEnabled = false,
                 });
             }
@@ -1384,7 +1394,7 @@ namespace UnrealLocresEditor.Views
 
                 var removeItem = new MenuItem
                 {
-                    Header = "Remove from Recent Files",
+                    Header = Strings.Get("MenuRemoveRecent"),
                 };
 
                 foreach (var recentFile in recentFiles)
@@ -1411,7 +1421,7 @@ namespace UnrealLocresEditor.Views
         {
             var importExportItem = new MenuItem
             {
-                Header = "Import / Export Data",
+                Header = Strings.Get("MenuImportExport"),
             };
 
             importExportItem.ItemsSource = new List<object>
@@ -1556,7 +1566,7 @@ namespace UnrealLocresEditor.Views
         {
             var dialog = new Window
             {
-                Title = "Unsaved Changes",
+                Title = Strings.Get("DialogUnsaved"),
                 Width = 420,
                 Height = 160,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -1568,7 +1578,7 @@ namespace UnrealLocresEditor.Views
                     {
                         new TextBlock
                         {
-                            Text = $"{document.DisplayName} has unsaved changes. Save before closing this tab?",
+                            Text = Strings.Format("PromptSaveBeforeCloseTab", document.DisplayName),
                             TextWrapping = TextWrapping.Wrap,
                         },
                         new StackPanel
@@ -1578,9 +1588,9 @@ namespace UnrealLocresEditor.Views
                             HorizontalAlignment = HorizontalAlignment.Center,
                             Children =
                             {
-                                new Button { Content = "Save" },
-                                new Button { Content = "Don't Save" },
-                                new Button { Content = "Cancel" },
+                                new Button { Content = Strings.Get("ButtonSave") },
+                                new Button { Content = Strings.Get("ButtonDontSave") },
+                                new Button { Content = Strings.Get("ButtonCancel") },
                             },
                         },
                     },
@@ -1713,7 +1723,7 @@ namespace UnrealLocresEditor.Views
             }
             catch (Exception ex)
             {
-                _notificationManager.Show(new Notification("Error Loading CSV", ex.Message, NotificationType.Error));
+                _notificationManager.Show(new Notification(Strings.Get("NotifyErrorLoadingCsv"), ex.Message, NotificationType.Error));
             }
         }
 
@@ -1721,17 +1731,17 @@ namespace UnrealLocresEditor.Views
         {
             if (_rows == null || _rows.Count == 0)
             {
-                _notificationManager.Show(new Notification("No Data", "There is no data to export.", NotificationType.Warning));
+                _notificationManager.Show(new Notification(Strings.Get("NotifyNoData"), Strings.Get("MsgNoDataToExport"), NotificationType.Warning));
                 return;
             }
 
             var saveOptions = new FilePickerSaveOptions
             {
-                Title = "Export to Text (TSV)",
+                Title = Strings.Get("DialogExportTxt"),
                 SuggestedFileName = Path.ChangeExtension(SelectedDocument.DisplayName, ".txt"),
                 FileTypeChoices = new[]
         {
-            new FilePickerFileType("Text (Tab Separated)") { Patterns = new[] { "*.txt", "*.tsv" } },
+            new FilePickerFileType(Strings.Get("FileFilterText")) { Patterns = new[] { "*.txt", "*.tsv" } },
         },
             };
 
@@ -1782,11 +1792,11 @@ namespace UnrealLocresEditor.Views
                         }
                     }
 
-                    _notificationManager.Show(new Notification("Success", $"Exported to {Path.GetFileName(filePath)}", NotificationType.Success));
+                    _notificationManager.Show(new Notification("", Strings.Format("MsgExportedTo", Path.GetFileName(filePath)), NotificationType.Success));
                 }
                 catch (Exception ex)
                 {
-                    _notificationManager.Show(new Notification("Export Error", ex.Message, NotificationType.Error));
+                    _notificationManager.Show(new Notification(Strings.Get("NotifyExportError"), ex.Message, NotificationType.Error));
                 }
             }
         }
@@ -1795,14 +1805,14 @@ namespace UnrealLocresEditor.Views
         {
             if (string.IsNullOrEmpty(_currentLocresFilePath))
             {
-                _notificationManager.Show(new Notification("Error", "Please open a .locres file first.", NotificationType.Warning));
+                _notificationManager.Show(new Notification(Strings.Get("NotifyError"), Strings.Get("MsgOpenLocresFirst"), NotificationType.Warning));
                 return;
             }
 
             var result = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
             {
-                Title = "Import Text (Supports TSV or Old App Format)",
-                FileTypeFilter = new[] { new FilePickerFileType("Text Files") { Patterns = new[] { "*.txt", "*.tsv" } } },
+                Title = Strings.Get("DialogImportTxt"),
+                FileTypeFilter = new[] { new FilePickerFileType(Strings.Get("FileFilterTextFiles")) { Patterns = new[] { "*.txt", "*.tsv" } } },
                 AllowMultiple = false
             });
 
@@ -1920,16 +1930,16 @@ namespace UnrealLocresEditor.Views
                         {
                             MarkDocumentDirty(SelectedDocument);
                         }
-                        _notificationManager.Show(new Notification("Import Successful", $"Updated {matchCount} rows from {(isOldFormat ? "Old Format" : "TSV")}.", NotificationType.Success));
+                        _notificationManager.Show(new Notification(Strings.Get("NotifyImportSuccess"), Strings.Format("MsgUpdatedRows", matchCount, isOldFormat ? Strings.Get("MsgFormatOld") : "TSV"), NotificationType.Success));
                     }
                     else
                     {
-                        _notificationManager.Show(new Notification("Import Result", "No matching keys found to update.", NotificationType.Warning));
+                        _notificationManager.Show(new Notification(Strings.Get("NotifyImportResult"), Strings.Get("MsgNoMatchingKeys"), NotificationType.Warning));
                     }
                 }
                 catch (Exception ex)
                 {
-                    _notificationManager.Show(new Notification("Import Error", ex.Message, NotificationType.Error));
+                    _notificationManager.Show(new Notification(Strings.Get("NotifyImportError"), ex.Message, NotificationType.Error));
                 }
             }
         }
@@ -1939,8 +1949,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "No File Open",
-                        "Please open a locres file first.",
+                        Strings.Get("NotifyNoFileOpen"),
+                        Strings.Get("MsgOpenLocresFileFirst"),
                         NotificationType.Error
                     )
                 );
@@ -1954,8 +1964,7 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "No Data",
-                        "There's no data to export.",
+                        Strings.Get("NotifyNoData"), Strings.Get("MsgNoDataToExport"),
                         NotificationType.Information
                     )
                 );
@@ -1968,8 +1977,7 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Error",
-                        "No file is currently open to save.",
+                        Strings.Get("NotifyError"), Strings.Get("MsgNoFileToSave"),
                         NotificationType.Error
                     )
                 );
@@ -1980,8 +1988,7 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Error",
-                        "The current document is not loaded as a locres file.",
+                        Strings.Get("NotifyError"), Strings.Get("MsgNotLocresDoc"),
                         NotificationType.Error
                     )
                 );
@@ -2009,8 +2016,8 @@ namespace UnrealLocresEditor.Views
 
                 _notificationManager.Show(
                     new Notification(
-                        "Success!",
-                        $"Saved {Path.GetFileName(destinationFile)}.",
+                        Strings.Get("NotifySuccessExcl"),
+                        Strings.Format("MsgSavedAs", Path.GetFileName(destinationFile)),
                         NotificationType.Success
                     )
                 );
@@ -2021,8 +2028,7 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Error saving file:",
-                        ex.Message,
+                        Strings.Get("NotifyErrorSaving"), ex.Message,
                         NotificationType.Error
                     )
                 );
@@ -2105,7 +2111,7 @@ namespace UnrealLocresEditor.Views
             // Safety check: We can only import a CSV if we already have a Locres file open
             if (string.IsNullOrEmpty(_currentLocresFilePath))
             {
-                _notificationManager.Show(new Notification("Error", "Please open a .locres file first before importing a spreadsheet.", NotificationType.Warning));
+                _notificationManager.Show(new Notification(Strings.Get("NotifyError"), Strings.Get("MsgOpenLocresBeforeImport"), NotificationType.Warning));
                 return;
             }
 
@@ -2115,7 +2121,7 @@ namespace UnrealLocresEditor.Views
                 {
                     FileTypeFilter = new[]
                     {
-                new FilePickerFileType("Spreadsheet Files")
+                new FilePickerFileType(Strings.Get("FileFilterSpreadsheet"))
                 {
                     Patterns = new[] { "*.csv" },
                 },
@@ -2136,7 +2142,7 @@ namespace UnrealLocresEditor.Views
                 }
                 catch (Exception ex)
                 {
-                    _notificationManager.Show(new Notification("Import Error", ex.Message, NotificationType.Error));
+                    _notificationManager.Show(new Notification(Strings.Get("NotifyImportError"), ex.Message, NotificationType.Error));
                 }
             }
         }
@@ -2152,7 +2158,7 @@ namespace UnrealLocresEditor.Views
                     SuggestedFileName = Path.ChangeExtension(SelectedDocument.DisplayName, ".csv"),
                     FileTypeChoices = new[]
                     {
-                new FilePickerFileType("CSV file") { Patterns = new[] { "*.csv" } },
+                new FilePickerFileType(Strings.Get("FileFilterCsv")) { Patterns = new[] { "*.csv" } },
             },
                 };
 
@@ -2165,8 +2171,8 @@ namespace UnrealLocresEditor.Views
 
                     _notificationManager.Show(
                         new Notification(
-                            "Success",
-                            $"File saved as {Path.GetFileName(filePath)}",
+                            Strings.Get("NotifySuccess"),
+                            Strings.Format("MsgFileSavedAs", Path.GetFileName(filePath)),
                             NotificationType.Success
                         )
                     );
@@ -2176,8 +2182,7 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "No Data",
-                        "There's no data to export.",
+                        Strings.Get("NotifyNoData"), Strings.Get("MsgNoDataToExport"),
                         NotificationType.Information
                     )
                 );
@@ -2234,8 +2239,8 @@ namespace UnrealLocresEditor.Views
             await Task.CompletedTask;
             _notificationManager.Show(
                 new Notification(
-                    "Merge Unavailable",
-                    "Merge is temporarily disabled while locres operations are moved to the native in-app implementation.",
+                    Strings.Get("NotifyMergeUnavailable"),
+                    Strings.Get("MsgMergeDisabled"),
                     NotificationType.Information
                 )
             );
@@ -2294,7 +2299,7 @@ namespace UnrealLocresEditor.Views
                         + $"Error: {targetErrorBuilder}";
 
                     _notificationManager.Show(
-                        new Notification("Export Error", errorMessage, NotificationType.Error)
+                        new Notification(Strings.Get("NotifyExportError"), errorMessage, NotificationType.Error)
                     );
                     return;
                 }
@@ -2308,7 +2313,7 @@ namespace UnrealLocresEditor.Views
                     _notificationManager.Show(
                         new Notification(
                             "Export Error",
-                            "No CSV file was created for target locres file",
+                            Strings.Get("MsgNoCsvCreatedTarget"),
                             NotificationType.Error
                         )
                     );
@@ -2363,7 +2368,7 @@ namespace UnrealLocresEditor.Views
                         + $"Error: {mergedErrorBuilder}";
 
                     _notificationManager.Show(
-                        new Notification("Export Error", errorMessage, NotificationType.Error)
+                        new Notification(Strings.Get("NotifyExportError"), errorMessage, NotificationType.Error)
                     );
                     return;
                 }
@@ -2377,7 +2382,7 @@ namespace UnrealLocresEditor.Views
                     _notificationManager.Show(
                         new Notification(
                             "Export Error",
-                            "No CSV file was created for merged locres file",
+                            Strings.Get("MsgNoCsvCreatedMerged"),
                             NotificationType.Error
                         )
                     );
@@ -2417,8 +2422,8 @@ namespace UnrealLocresEditor.Views
                 {
                     _notificationManager.Show(
                         new Notification(
-                            "CSV Parse Error",
-                            $"Failed to parse target CSV ({Path.GetFileName(targetCsv)}): {ex.Message}",
+                            Strings.Get("NotifyCsvParseError"),
+                            Strings.Format("MsgParseTargetCsvFailed", Path.GetFileName(targetCsv), ex.Message),
                             NotificationType.Error
                         )
                     );
@@ -2456,8 +2461,8 @@ namespace UnrealLocresEditor.Views
                 {
                     _notificationManager.Show(
                         new Notification(
-                            "CSV Parse Error",
-                            $"Failed to parse merged CSV ({Path.GetFileName(mergedCsv)}): {ex.Message}",
+                            Strings.Get("NotifyCsvParseError"),
+                            Strings.Format("MsgParseMergedCsvFailed", Path.GetFileName(mergedCsv), ex.Message),
                             NotificationType.Error
                         )
                     );
@@ -2472,8 +2477,8 @@ namespace UnrealLocresEditor.Views
                 {
                     _notificationManager.Show(
                         new Notification(
-                            "New Keys Found",
-                            $"Found {_newKeySet.Count} new keys.",
+                            Strings.Get("NotifyNewKeysFound"),
+                            Strings.Format("MsgNewKeysFound", _newKeySet.Count),
                             NotificationType.Success
                         )
                     );
@@ -2482,8 +2487,8 @@ namespace UnrealLocresEditor.Views
                 {
                     _notificationManager.Show(
                         new Notification(
-                            "No New Keys",
-                            "No new keys found in the merge operation.",
+                            Strings.Get("NotifyNoNewKeys"),
+                            Strings.Get("MsgNoNewKeysInMerge"),
                             NotificationType.Information
                         )
                     );
@@ -2514,8 +2519,8 @@ namespace UnrealLocresEditor.Views
             {
                 _notificationManager.Show(
                     new Notification(
-                        "Highlight Error",
-                        $"Error during highlight operation: {ex.Message}",
+                        Strings.Get("NotifyHighlightError"),
+                        Strings.Format("MsgHighlightError", ex.Message),
                         NotificationType.Error
                     )
                 );
@@ -2681,8 +2686,8 @@ namespace UnrealLocresEditor.Views
                 WineUtils.InitializeWinePrefix();
                 _notificationManager.Show(
                     new Notification(
-                        "Success",
-                        "Success. Make sure to install Wine MONO and set to 32 bit.",
+                        Strings.Get("NotifySuccess"),
+                        Strings.Get("MsgWineSuccess"),
                         NotificationType.Success
                     )
                 );
@@ -2692,7 +2697,7 @@ namespace UnrealLocresEditor.Views
                 _notificationManager.Show(
                     new Notification(
                         "Error",
-                        $"Failed to initialize Wine prefix: {ex.Message}",
+                        Strings.Format("MsgWinePrefixFailed", ex.Message),
                         NotificationType.Error
                     )
                 );
@@ -2745,7 +2750,7 @@ namespace UnrealLocresEditor.Views
 
             var dialog = new Window
             {
-                Title = "Unsaved Changes",
+                Title = Strings.Get("DialogUnsaved"),
                 Width = 400,
                 Height = 150,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner,
@@ -2758,7 +2763,7 @@ namespace UnrealLocresEditor.Views
                         new TextBlock
                         {
                             Text =
-                                "You have unsaved changes. Would you like to save before merging?",
+                                Strings.Get("PromptSaveBeforeMerge"),
                             TextWrapping = TextWrapping.Wrap,
                         },
                         new StackPanel
@@ -2768,9 +2773,9 @@ namespace UnrealLocresEditor.Views
                             HorizontalAlignment = HorizontalAlignment.Center,
                             Children =
                             {
-                                new Avalonia.Controls.Button { Content = "Save" },
-                                new Avalonia.Controls.Button { Content = "Don't Save" },
-                                new Avalonia.Controls.Button { Content = "Cancel" },
+                                new Avalonia.Controls.Button { Content = Strings.Get("ButtonSave") },
+                                new Avalonia.Controls.Button { Content = Strings.Get("ButtonDontSave") },
+                                new Avalonia.Controls.Button { Content = Strings.Get("ButtonCancel") },
                             },
                         },
                     },
@@ -2797,8 +2802,8 @@ namespace UnrealLocresEditor.Views
                 {
                     _notificationManager.Show(
                         new Notification(
-                            "Save Error",
-                            $"Failed to save: {ex.Message}",
+                            Strings.Get("NotifySaveError"),
+                            Strings.Format("MsgSaveFailed", ex.Message),
                             NotificationType.Error
                         )
                     );
@@ -2861,7 +2866,7 @@ namespace UnrealLocresEditor.Views
                 _notificationManager.Show(
                     new Notification(
                         "Error",
-                        $"Failed to open directory: {ex.Message}",
+                        Strings.Format("MsgOpenDirFailed", ex.Message),
                         NotificationType.Error
                     )
                 );
@@ -3036,8 +3041,8 @@ namespace UnrealLocresEditor.Views
             UpdateStatusBar();
             _notificationManager.Show(
                 new Notification(
-                    "CSV Imported",
-                    $"Updated {changedCount} row(s), added {addedCount}, removed {Math.Max(removedCount, 0)}.",
+                    Strings.Get("NotifyCsvImported"),
+                    Strings.Format("MsgUpdatedAddedRemoved", changedCount, addedCount, Math.Max(removedCount, 0)),
                     NotificationType.Success
                 )
             );
@@ -3156,13 +3161,13 @@ namespace UnrealLocresEditor.Views
 
         private async Task<NewEntryInput> ShowAddEntryDialogAsync()
         {
-            var keyTextBox = new TextBox { Watermark = "Key", MinWidth = 320 };
-            var sourceTextBox = new TextBox { Watermark = "Source text", MinWidth = 320 };
-            var targetTextBox = new TextBox { Watermark = "Target text (optional)", MinWidth = 320 };
+            var keyTextBox = new TextBox { Watermark = Strings.Get("EntryKey"), MinWidth = 320 };
+            var sourceTextBox = new TextBox { Watermark = Strings.Get("EntrySource"), MinWidth = 320 };
+            var targetTextBox = new TextBox { Watermark = Strings.Get("EntryTargetWatermark"), MinWidth = 320 };
 
             var dialog = new Window
             {
-                Title = "Add New Entry",
+                Title = Strings.Get("DialogAddEntry"),
                 Width = 560,
                 Height = 360,
                 MinWidth = 520,
@@ -3178,14 +3183,14 @@ namespace UnrealLocresEditor.Views
                         {
                             new TextBlock
                             {
-                                Text = "Enter the new key and source text. Use /Key for the root namespace or Namespace/Key for namespaced entries.",
+                                Text = Strings.Get("EntryHint"),
                                 TextWrapping = TextWrapping.Wrap,
                             },
-                            new TextBlock { Text = "Key" },
+                            new TextBlock { Text = Strings.Get("EntryKey") },
                             keyTextBox,
-                            new TextBlock { Text = "Source" },
+                            new TextBlock { Text = Strings.Get("EntrySource") },
                             sourceTextBox,
-                            new TextBlock { Text = "Target" },
+                            new TextBlock { Text = Strings.Get("EntryTarget") },
                             targetTextBox,
                             new StackPanel
                             {
@@ -3194,8 +3199,8 @@ namespace UnrealLocresEditor.Views
                                 HorizontalAlignment = HorizontalAlignment.Right,
                                 Children =
                                 {
-                                    new Button { Content = "Add", MinWidth = 100 },
-                                    new Button { Content = "Cancel", MinWidth = 100 },
+                                    new Button { Content = Strings.Get("ButtonAdd"), MinWidth = 100 },
+                                    new Button { Content = Strings.Get("ButtonCancel"), MinWidth = 100 },
                                 },
                             },
                         },
@@ -3220,13 +3225,13 @@ namespace UnrealLocresEditor.Views
 
                 if (string.IsNullOrWhiteSpace(key))
                 {
-                    _notificationManager.Show(new Notification("Missing Key", "Key is required.", NotificationType.Warning));
+                    _notificationManager.Show(new Notification(Strings.Get("NotifyMissingKey"), Strings.Get("MsgKeyRequired"), NotificationType.Warning));
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(source))
                 {
-                    _notificationManager.Show(new Notification("Missing Source", "Source is required for a new entry.", NotificationType.Warning));
+                    _notificationManager.Show(new Notification(Strings.Get("NotifyMissingSource"), Strings.Get("MsgSourceRequired"), NotificationType.Warning));
                     return;
                 }
 
@@ -3280,8 +3285,8 @@ namespace UnrealLocresEditor.Views
 
             _notificationManager.Show(
                 new Notification(
-                    "Rows Deleted",
-                    $"Deleted {selectedRows.Count} row(s).",
+                    Strings.Get("NotifyRowsDeleted"),
+                    Strings.Format("MsgDeletedRows", selectedRows.Count),
                     NotificationType.Information
                 )
             );
@@ -3290,3 +3295,7 @@ namespace UnrealLocresEditor.Views
         private sealed record NewEntryInput(string Key, string Source, string Target);
     }
 }
+
+
+
+

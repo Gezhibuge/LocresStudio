@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
@@ -34,6 +34,10 @@ namespace UnrealLocresEditor
 
             var config = AppConfig.Instance;
             Logger.Configure(config.EnableDebugLogging);
+
+            // 界面语言：必须在任何窗口创建之前确定，窗口里的 x:Static 文案才会用对应语言
+            Strings.Language = config.Language;
+
             SetTheme(config.ThemeKey);
             SetAccent(Color.Parse(config.AccentColor));
 

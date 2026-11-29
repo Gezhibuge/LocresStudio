@@ -1,12 +1,13 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:utils="clr-namespace:UnrealLocresEditor.Utils"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:UnrealLocresEditor.Views"
         mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="300"
         x:Class="UnrealLocresEditor.Views.AboutWindow"
         x:DataType="vm:AboutWindow"
-        Title="About"
+        Title="{x:Static utils:Strings.DialogAbout}"
         Width="400"
         Height="300"
         WindowStartupLocation="CenterOwner"
@@ -43,17 +44,17 @@
                    HorizontalAlignment="Center"/>
 
 		<StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-			<Button Content="Update Check"
+			<Button Content="{x:Static utils:Strings.AboutUpdateCheck}"
                 HorizontalAlignment="Center"
                 Click="OnCheckForUpdatesClick"
 				Margin="0,20,10,0"/>
 
-			<Button Content="Licenses"
+			<Button Content="{x:Static utils:Strings.AboutLicenses}"
 					HorizontalAlignment="Center"
 					Click="OnLicensesButtonClick"
 					Margin="0,20,10,0"/>
 
-			<Button Content="GitHub"
+			<Button Content="{x:Static utils:Strings.AboutGithub}"
 					HorizontalAlignment="Center"
 					Click="OnGitHubButtonClick"
 					Margin="0,20,10,0"/>

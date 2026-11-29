@@ -2,7 +2,8 @@
     x:Class="UnrealLocresEditor.Views.FindDialog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="Find"
+    xmlns:utils="clr-namespace:UnrealLocresEditor.Utils"
+    Title="{x:Static utils:Strings.DialogFind}"
     Width="350"
     Height="220"
     Background="{DynamicResource BackgroundColor}"
@@ -42,12 +43,12 @@
             Grid.Row="0"
             Grid.Column="0"
             Margin="0,0,5,0"
-            Watermark="Find" />
+            Watermark="{x:Static utils:Strings.DialogFind}" />
         <Button
             Name="uiFindButton"
             Grid.Row="0"
             Grid.Column="1"
-            Content="Find" />
+            Content="{x:Static utils:Strings.DialogFind}" />
         <TextBlock
             x:Name="uiMatchCountTextBlock"
             Grid.Row="1"
@@ -64,11 +65,11 @@
             <Button
                 x:Name="uiFindNextButton"
                 Width="100"
-                Content="Next" />
+                Content="{x:Static utils:Strings.FindNext}" />
             <Button
                 x:Name="uiFindPreviousButton"
                 Width="100"
-                Content="Previous" />
+                Content="{x:Static utils:Strings.FindPrevious}" />
         </StackPanel>
         <StackPanel
             Grid.Row="3"
@@ -78,20 +79,20 @@
             <CheckBox
                 x:Name="uiMatchCaseCheckBox"
                 Margin="10"
-                Content="Match case" />
-            <CheckBox x:Name="uiMatchWholeWordCheckBox" Content="Match whole word" />
+                Content="{x:Static utils:Strings.FindMatchCase}" />
+            <CheckBox x:Name="uiMatchWholeWordCheckBox" Content="{x:Static utils:Strings.FindMatchWholeWord}" />
         </StackPanel>
         <StackPanel
             Grid.Row="4"
             Grid.ColumnSpan="2"
             HorizontalAlignment="Center"
             Orientation="Horizontal">
-            <CheckBox x:Name="uiMatchCellCheckBox" Content="Match Entire cell contents" />
+            <CheckBox x:Name="uiMatchCellCheckBox" Content="{x:Static utils:Strings.FindMatchCell}" />
             <CheckBox
                 x:Name="uiSearchNewKeysOnlyCheckBox"
                 Margin="10,0,0,0"
-                Content="New keys only"
-                ToolTip.Tip="Only search new keys from a merge operation" />
+                Content="{x:Static utils:Strings.FindNewKeysOnly}"
+                ToolTip.Tip="{x:Static utils:Strings.FindNewKeysOnlyTip}" />
         </StackPanel>
     </Grid>
 </Window>
