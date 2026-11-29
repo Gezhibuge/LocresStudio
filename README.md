@@ -2,11 +2,13 @@
 
 ![LocresStudio logo](wiki/assets/img/LocresStudio.png)
 
-Tabbed desktop editor for Unreal Engine `.locres` files. **Now available in English and Simplified Chinese.**
+Tabbed desktop editor for Unreal Engine `.locres` files. **English and Simplified Chinese UI, switchable at runtime.**
 
-LocresStudio is a GUI fork of [UnrealLocresEditor](https://github.com/snoozeds/UnrealLocresEditor) focused on practical translation workflows: open native `.locres` files directly, work in multiple tabs, import/export spreadsheet-friendly formats, and save back to `.locres` without depending on an external converter executable.
+This is the Chinese-enhanced edition of LocresStudio, based on [AcTePuKc/LocresStudio](https://github.com/AcTePuKc/LocresStudio), which in turn is a GUI fork of [UnrealLocresEditor](https://github.com/snoozeds/UnrealLocresEditor). It focuses on practical translation workflows: open native `.locres` files directly, work in multiple tabs, import/export spreadsheet-friendly formats, and save back to `.locres` without depending on an external converter executable.
 
-[中文说明](#中文说明) · [Features](#features) · [Installation](#installation) · [Contributing](#contributing)
+On top of upstream this edition adds a proper localization layer, a runtime language switch, and fixes a crash-prone exit path (see [Differences from upstream](#differences-from-upstream)).
+
+[中文说明](#中文说明) · [Features](#features) · [Installation](#installation) · [Differences from upstream](#differences-from-upstream) · [Contributing](#contributing)
 
 ## Features
 
@@ -129,6 +131,16 @@ Useful fields include:
 - The Avalonia `DataGrid` can still behave oddly at the very bottom of very large files on Windows with DPI scaling. Keyboard navigation is more reliable than mouse-wheel scrolling in that edge case.
 - `Merge locres` is currently disabled while the old external-tool path is being retired.
 
+## Differences from upstream
+
+| | Upstream (`AcTePuKc/LocresStudio`) | This edition |
+| --- | --- | --- |
+| Interface language | English only, hard-coded | English + Simplified Chinese, switchable |
+| Adding a language | rewrite every view | copy one table file |
+| Exit with unsaved changes | possible crash if the prompt throws | guarded, window stays open |
+
+All upstream features, file formats, config layout and command-line options are unchanged. The `config.json` gains one optional field (`Language`); existing configs keep working as-is.
+
 ## Building from source
 
 Requires the .NET 8 SDK.
@@ -145,14 +157,20 @@ Translation contributions for other languages are especially appreciated.
 
 ## Credits
 
-- Original project: [snoozeds/UnrealLocresEditor](https://github.com/snoozeds/UnrealLocresEditor)
-- Maintained fork: [AcTePuKc](https://github.com/AcTePuKc)
+- Original project: [snoozeds/UnrealLocresEditor](https://github.com/snoozeds/UnrealLocresEditor) — MIT
+- Upstream fork this edition is based on: [AcTePuKc/LocresStudio](https://github.com/AcTePuKc/LocresStudio) — MIT
 - UI framework: [AvaloniaUI](https://avaloniaui.net/)
-- Simplified Chinese localization: [Gezhibuge](https://github.com/Gezhibuge)
+- Simplified Chinese edition maintained by: [Gezhibuge](https://github.com/Gezhibuge)
+
+## License
+
+MIT, same as upstream. The original copyright notice and license text in [`LICENSE`](LICENSE) are kept intact; this edition's changes are covered by the same MIT terms.
 
 ## 中文说明
 
 LocresStudio 是面向 Unreal Engine `.locres` 文件的标签页式可视化编辑器，支持同时打开多个文件、在表格里直接编辑译文，并可通过 CSV / TXT 与表格软件互通。
+
+本仓库是 LocresStudio 的**中文增强版**，基于 [AcTePuKc/LocresStudio](https://github.com/AcTePuKc/LocresStudio) 二次开发，保留其 MIT 协议与原作者版权声明。原版功能、文件格式、配置文件结构和命令行参数全部保持不变，另外增加了界面本地化层、运行中切换语言，并修复了一处退出时的崩溃隐患。
 
 **中文界面开箱即用**：中文系统的用户首次启动即为中文界面；其他系统的用户可在「编辑 → 首选项 → 外观 → 界面语言」中切换到「简体中文」，重启后完全生效。
 
@@ -176,3 +194,5 @@ LocresStudio 是面向 Unreal Engine `.locres` 文件的标签页式可视化编
 - **`.locres` 文件内容**：只翻译界面，绝不改动你正在编辑的翻译数据。
 
 想换成自己的措辞，只需编辑 `src/UnrealLocresEditor/Utils/StringsZh.cs` 后重新构建；想加入新的语言，复制该文件改写后，在 `AppConfig.Language` 里登记语言代码即可。
+
+
